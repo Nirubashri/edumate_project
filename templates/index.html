@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edumate - AI-Powered Student Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .active {
+        color: #6366f1;
+        border-bottom: 2px solid #6366f1;
+      }
+      .tab {
+        padding-bottom: 4px;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        font-weight: 500;
+        margin: 0 12px;
+        font-size: 1rem;
+      }
+
+      .tab.active {
+        color: #6366f1;
+        border-bottom-color: #6366f1;
+      }
+
+      :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --dark: #1e293b;
+        --light: #f8fafc;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f1f5f9;
+        color: var(--dark);
+      }
+
+      .gradient-bg {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      .card {
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+
+      .streak-flame {
+        animation: pulse 1.5s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .slide-in {
+        animation: slideIn 0.5s forwards;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .notification-bell {
+        animation: ring 2s ease infinite;
+        transform-origin: 50% 0;
+      }
+
+      @keyframes ring {
+        0% {
+          transform: rotate(0);
+        }
+        10% {
+          transform: rotate(15deg);
+        }
+        20% {
+          transform: rotate(-15deg);
+        }
+        30% {
+          transform: rotate(10deg);
+        }
+        40% {
+          transform: rotate(-10deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+        60% {
+          transform: rotate(-5deg);
+        }
+        70% {
+          transform: rotate(0);
+        }
+        100% {
+          transform: rotate(0);
+        }
+      }
+
+      .progress-bar {
+        transition: width 0.5s ease;
+      }
+
+      .course-card {
+        transition: all 0.3s ease;
+      }
+
+      .course-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--secondary);
+      }
+
+      /* New styles for additional features */
+      .theme-light {
+        background-color: #f8fafc;
+        color: #1e293b;
+      }
+
+      .theme-dark {
+        background-color: #1e293b;
+        color: #f8fafc;
+      }
+
+      .theme-zen {
+        background-color: #f0fdf4;
+        color: #064e3b;
+      }
+
+      .pomodoro-timer {
+        font-family: monospace;
+        font-size: 3rem;
+        letter-spacing: 0.2rem;
+      }
+
+      .drag-item {
+        cursor: move;
+        transition: transform 0.2s;
+      }
+
+      .drag-item:active {
+        transform: scale(1.05);
+      }
+
+      .drop-zone {
+        border: 2px dashed #6366f1;
+        background-color: rgba(99, 102, 241, 0.1);
+        transition: background-color 0.3s;
+      }
+
+      .drop-zone.active {
+        background-color: rgba(99, 102, 241, 0.2);
+      }
+
+      .xp-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: #f59e0b;
+        color: white;
+        font-weight: bold;
+      }
+
+      .ai-message {
+        max-width: 80%;
+        padding: 12px;
+        border-radius: 18px;
+        margin-bottom: 8px;
+      }
+
+      .user-message {
+        align-self: flex-end;
+        background-color: #6366f1;
+        color: white;
+      }
+
+      .bot-message {
+        align-self: flex-start;
+        background-color: #e2e8f0;
+        color: #1e293b;
+      }
+
+      .focus-mode {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+      }
+
+      .group-study-card {
+        border-left: 4px solid #8b5cf6;
+      }
+
+      .progress-ring {
+        transition: stroke-dashoffset 0.5s;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen theme-light">
+    <!-- Theme Selector -->
+    <div class="fixed bottom-4 right-4 z-40">
+      <div class="relative group">
+        <button
+          id="themeToggle"
+          class="bg-indigo-600 text-white p-3 rounded-full shadow-lg hover:bg-indigo-700 transition"
+        >
+          <i class="fas fa-palette text-xl"></i>
+        </button>
+        <div
+          class="absolute bottom-full right-0 mb-2 hidden group-hover:flex flex-col bg-white rounded-lg shadow-lg overflow-hidden"
+        >
+          <button
+            data-theme="light"
+            class="theme-option px-4 py-2 hover:bg-gray-100 text-left flex items-center"
+          >
+            <i class="fas fa-sun mr-2 text-yellow-500"></i> Light
+          </button>
+          <button
+            data-theme="dark"
+            class="theme-option px-4 py-2 hover:bg-gray-100 text-left flex items-center"
+          >
+            <i class="fas fa-moon mr-2 text-indigo-500"></i> Dark
+          </button>
+          <button
+            data-theme="zen"
+            class="theme-option px-4 py-2 hover:bg-gray-100 text-left flex items-center"
+          >
+            <i class="fas fa-leaf mr-2 text-green-500"></i> Zen
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EduBot AI Assistant -->
+    <div id="edubotAssistant" class="fixed bottom-4 left-4 z-40 hidden">
+      <div class="relative">
+        <button
+          id="edubotToggle"
+          class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-3 rounded-full shadow-lg hover:shadow-xl transition"
+        >
+          <i class="fas fa-robot text-xl"></i>
+        </button>
+        <div
+          id="edubotPanel"
+          class="absolute bottom-full left-0 w-80 h-96 bg-white rounded-t-lg shadow-xl hidden flex flex-col"
+        >
+          <div
+            class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-3 rounded-t-lg flex justify-between items-center"
+          >
+            <h3 class="font-bold">EduBot Assistant</h3>
+            <button id="minimizeEdubot" class="text-white hover:text-gray-200">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+          <div
+            id="edubotChat"
+            class="flex-grow p-3 overflow-y-auto flex flex-col space-y-2"
+          >
+            <div class="ai-message bot-message">
+              Hello! I'm EduBot. How can I help you with your studies today?
+            </div>
+          </div>
+          <div class="p-3 border-t">
+            <div class="flex">
+              <input
+                id="edubotInput"
+                type="text"
+                placeholder="Ask me anything..."
+                class="flex-grow px-3 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                id="sendEdubotMessage"
+                class="bg-indigo-600 text-white px-3 py-2 rounded-r-lg hover:bg-indigo-700"
+              >
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Focus Mode Modal -->
+    <div
+      id="focusModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl p-8 w-full max-w-md relative">
+        <button
+          id="closeFocusModal"
+          class="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+        >
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-800">Focus Mode</h2>
+          <p class="text-gray-600">
+            Pomodoro timer for productive study sessions
+          </p>
+        </div>
+
+        <div class="flex justify-center mb-6">
+          <div class="pomodoro-timer text-indigo-600">25:00</div>
+        </div>
+
+        <div class="flex justify-center space-x-4 mb-6">
+          <button
+            id="startTimer"
+            class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-700"
+          >
+            Start
+          </button>
+          <button
+            id="pauseTimer"
+            class="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg font-medium hover:bg-gray-300"
+          >
+            Pause
+          </button>
+          <button
+            id="resetTimer"
+            class="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg font-medium hover:bg-gray-300"
+          >
+            Reset
+          </button>
+        </div>
+
+        <div class="flex justify-between text-sm text-gray-600">
+          <span>Focus Time: 25 min</span>
+          <span>Short Break: 5 min</span>
+          <span>Long Break: 15 min</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group Study Modal -->
+    <div
+      id="groupStudyModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl p-8 w-full max-w-2xl relative">
+        <button
+          id="closeGroupStudyModal"
+          class="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+        >
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-800">Study With Friends</h2>
+          <p class="text-gray-600">
+            Collaborate and learn together in real-time
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 class="font-semibold mb-3">Create Study Group</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                  >Group Name</label
+                >
+                <input
+                  type="text"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                  >Subject</label
+                >
+                <input
+                  type="text"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                  >Schedule</label
+                >
+                <input
+                  type="datetime-local"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                />
+              </div>
+              <button
+                class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-indigo-700"
+              >
+                Create Group
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-semibold mb-3">Join Existing Group</h3>
+            <div class="space-y-3">
+              <div
+                class="group-study-card bg-white p-3 rounded-lg shadow-sm hover:shadow-md transition cursor-pointer"
+              >
+                <div class="flex justify-between">
+                  <h4 class="font-medium">CS101 Study Group</h4>
+                  <span
+                    class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full"
+                    >Active</span
+                  >
+                </div>
+                <p class="text-sm text-gray-600">
+                  Introduction to Computer Science
+                </p>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-xs text-gray-500">5 members</span>
+                  <button
+                    class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full hover:bg-indigo-200"
+                  >
+                    Join
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="group-study-card bg-white p-3 rounded-lg shadow-sm hover:shadow-md transition cursor-pointer"
+              >
+                <div class="flex justify-between">
+                  <h4 class="font-medium">Math Wizards</h4>
+                  <span
+                    class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full"
+                    >Starting soon</span
+                  >
+                </div>
+                <p class="text-sm text-gray-600">
+                  Linear Algebra Study Session
+                </p>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-xs text-gray-500">3 members</span>
+                  <button
+                    class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full hover:bg-indigo-200"
+                  >
+                    Join
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="group-study-card bg-white p-3 rounded-lg shadow-sm hover:shadow-md transition cursor-pointer"
+              >
+                <div class="flex justify-between">
+                  <h4 class="font-medium">Language Exchange</h4>
+                  <span
+                    class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
+                    >Ongoing</span
+                  >
+                </div>
+                <p class="text-sm text-gray-600">Spanish/English Practice</p>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-xs text-gray-500">8 members</span>
+                  <button
+                    class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full hover:bg-indigo-200"
+                  >
+                    Join
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Modal -->
+    <div
+      id="analyticsModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl p-8 w-full max-w-4xl relative">
+        <button
+          id="closeAnalyticsModal"
+          class="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+        >
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-800">
+            Your Learning Analytics
+          </h2>
+          <p class="text-gray-600">Track your progress and performance</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-semibold mb-3">Study Time Distribution</h3>
+            <div class="h-64 flex items-center justify-center">
+              <svg
+                width="200"
+                height="200"
+                viewBox="0 0 200 200"
+                class="mx-auto"
+              >
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="80"
+                  fill="none"
+                  stroke="#e2e8f0"
+                  stroke-width="20"
+                />
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="80"
+                  fill="none"
+                  stroke="#6366f1"
+                  stroke-width="20"
+                  stroke-dasharray="502.4"
+                  stroke-dashoffset="251.2"
+                  class="progress-ring"
+                />
+                <text
+                  x="100"
+                  y="100"
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                  font-size="24"
+                  font-weight="bold"
+                >
+                  50%
+                </text>
+              </svg>
+            </div>
+            <div class="text-center mt-2 text-sm text-gray-600">
+              <span
+                class="inline-block w-3 h-3 bg-indigo-500 rounded-full mr-1"
+              ></span>
+              Focused Study: 12h 30m
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-semibold mb-3">Subject Breakdown</h3>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Computer Science</span>
+                  <span>42%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    class="bg-indigo-500 h-2 rounded-full"
+                    style="width: 42%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Mathematics</span>
+                  <span>28%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    class="bg-purple-500 h-2 rounded-full"
+                    style="width: 28%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Languages</span>
+                  <span>18%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    class="bg-pink-500 h-2 rounded-full"
+                    style="width: 18%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Other</span>
+                  <span>12%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    class="bg-green-500 h-2 rounded-full"
+                    style="width: 12%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-lg shadow">
+          <h3 class="font-semibold mb-3">Weekly Progress</h3>
+          <div class="h-64">
+            <div class="flex justify-between h-full items-end space-x-2">
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-8 bg-indigo-200 rounded-t-md"
+                  style="height: 60%"
+                ></div>
+                <span class="text-xs mt-1">Mon</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-8 bg-indigo-300 rounded-t-md"
+                  style="height: 80%"
+                ></div>
+                <span class="text-xs mt-1">Tue</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-8 bg-indigo-400 rounded-t-md"
+                  style="height: 45%"
+                ></div>
+                <span class="text-xs mt-1">Wed</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-8 bg-indigo-500 rounded-t-md"
+                  style="height: 90%"
+                ></div>
+                <span class="text-xs mt-1">Thu</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-8 bg-indigo-600 rounded-t-md"
+                  style="height: 70%"
+                ></div>
+                <span class="text-xs mt-1">Fri</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-8 bg-indigo-700 rounded-t-md"
+                  style="height: 30%"
+                ></div>
+                <span class="text-xs mt-1">Sat</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-8 bg-indigo-800 rounded-t-md"
+                  style="height: 20%"
+                ></div>
+                <span class="text-xs mt-1">Sun</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div
+      id="authModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl p-8 w-full max-w-md relative slide-in">
+        <button
+          id="closeAuthModal"
+          class="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+        >
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-800">Welcome to EDUMATE</h2>
+          <p class="text-gray-600">Start your learning journey today</p>
+        </div>
+
+        <div class="flex justify-center mb-6">
+          <button id="showLogin" class="tab active px-4 py-2 font-medium">
+            Login
+          </button>
+          <button id="showRegister" class="tab px-4 py-2 font-medium">
+            Register
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm" class="space-y-4">
+          <div>
+            <label
+              for="loginEmail"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Email</label
+            >
+            <input
+              type="email"
+              id="loginEmail"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="loginPassword"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Password</label
+            >
+            <input
+              type="password"
+              id="loginPassword"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <input
+                type="checkbox"
+                id="rememberMe"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              />
+              <label for="rememberMe" class="ml-2 block text-sm text-gray-700"
+                >Remember me</label
+              >
+            </div>
+
+            <a href="#" class="text-sm text-indigo-600 hover:text-indigo-500"
+              >Forgot password?</a
+            >
+          </div>
+
+          <button
+            id="loginBtn"
+            class="w-full btn-primary text-white py-2 px-4 rounded-lg font-medium"
+          >
+            Login
+          </button>
+
+          <div class="text-center text-sm text-gray-600">
+            Don't have an account?
+            <a
+              href="#"
+              id="switchToRegister"
+              class="text-indigo-600 hover:text-indigo-500"
+              >Sign up</a
+            >
+          </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" class="space-y-4 hidden">
+          <div>
+            <label
+              for="registerName"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Full Name</label
+            >
+            <input
+              type="text"
+              id="registerName"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="registerEmail"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Email</label
+            >
+            <input
+              type="email"
+              id="registerEmail"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="registerMobile"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Mobile</label
+            >
+            <input
+              type="text"
+              id="registerMobile"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="registerPassword"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Password</label
+            >
+            <input
+              type="password"
+              id="registerPassword"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="registerConfirmPassword"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Confirm Password</label
+            >
+            <input
+              type="password"
+              id="registerConfirmPassword"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              id="acceptTerms"
+              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+            />
+            <label for="acceptTerms" class="ml-2 block text-sm text-gray-700"
+              >I agree to the
+              <a href="#" class="text-indigo-600 hover:text-indigo-500"
+                >Terms and Conditions</a
+              ></label
+            >
+          </div>
+
+          <button
+            id="registerBtn"
+            class="w-full btn-primary text-white py-2 px-4 rounded-lg font-medium"
+          >
+            Create Account
+          </button>
+
+          <div class="text-center text-sm text-gray-600">
+            Already have an account?
+            <a
+              href="#"
+              id="switchToLogin"
+              class="text-indigo-600 hover:text-indigo-500"
+              >Sign in</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification -->
+    <div
+      id="notification"
+      class="fixed top-4 right-4 bg-white shadow-lg rounded-lg p-4 max-w-xs z-50 hidden slide-in"
+    >
+      <div class="flex items-start">
+        <div class="flex-shrink-0">
+          <i class="fas fa-bell text-indigo-500 text-xl"></i>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-gray-900" id="notificationTitle">
+            Notification
+          </h3>
+          <p class="mt-1 text-sm text-gray-500" id="notificationMessage">
+            This is a notification message.
+          </p>
+          <div class="mt-2 flex">
+            <button
+              id="closeNotification"
+              class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded hover:bg-indigo-200"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div
+      id="loadingOverlay"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl p-8 max-w-sm w-full text-center">
+        <div
+          class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500 mx-auto mb-4"
+        ></div>
+        <p class="text-gray-700">Loading...</p>
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="flex flex-col min-h-screen">
+      <!-- Header -->
+      <header class="gradient-bg text-white shadow-md">
+        <div
+          class="container mx-auto px-4 py-3 flex items-center justify-between"
+        >
+          <div class="flex items-center space-x-2">
+            <i class="fas fa-fire text-2xl streak-flame"></i>
+            <h1 class="text-xl font-bold">Edumate</h1>
+          </div>
+
+          <div class="hidden md:flex items-center space-x-6">
+            <a href="#" class="hover:text-indigo-200 transition">Home</a>
+            <a href="#" class="hover:text-indigo-200 transition">Dashboard</a>
+            <a href="#" class="hover:text-indigo-200 transition">Courses</a>
+            <a href="#" class="hover:text-indigo-200 transition">Timetable</a>
+            <a
+              href="#"
+              id="analyticsBtn"
+              class="hover:text-indigo-200 transition"
+              >Analytics</a
+            >
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <!-- <button
+              id="focusModeBtn"
+              class="text-white hover:text-indigo-200 transition"
+            >
+              <i class="fas fa-clock text-xl"></i>
+            </button>
+            <button
+              id="groupStudyBtn"
+              class="text-white hover:text-indigo-200 transition"
+            >
+              <i class="fas fa-users text-xl"></i>
+            </button>
+            <button id="notificationBtn" class="relative">
+              <i
+                class="fas fa-bell text-xl hover:text-indigo-200 transition notification-bell"
+              ></i>
+              <span
+                class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center"
+                >3</span
+              >
+            </button> -->
+
+            <button
+              id="authBtn"
+              class="bg-white text-indigo-600 px-4 py-1 rounded-full font-medium hover:bg-indigo-100 transition"
+            >
+              Login
+            </button>
+
+            <button id="mobileMenuBtn" class="md:hidden text-xl">
+              <i class="fas fa-bars"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden bg-indigo-700 hidden">
+          <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+            <a
+              href="#"
+              class="py-2 hover:text-indigo-200 transition border-b border-indigo-600"
+              >Home</a
+            >
+            <a
+              href="#"
+              class="py-2 hover:text-indigo-200 transition border-b border-indigo-600"
+              >Dashboard</a
+            >
+            <a
+              href="#"
+              class="py-2 hover:text-indigo-200 transition border-b border-indigo-600"
+              >Courses</a
+            >
+            <a
+              href="#"
+              class="py-2 hover:text-indigo-200 transition border-b border-indigo-600"
+              >Timetable</a
+            >
+            <a
+              href="#"
+              id="mobileAnalyticsBtn"
+              class="py-2 hover:text-indigo-200 transition border-b border-indigo-600"
+              >Analytics</a
+            >
+            <a
+              href="#"
+              id="mobileFocusModeBtn"
+              class="py-2 hover:text-indigo-200 transition border-b border-indigo-600"
+              >Focus Mode</a
+            >
+            <a
+              href="#"
+              id="mobileGroupStudyBtn"
+              class="py-2 hover:text-indigo-200 transition"
+              >Study Groups</a
+            >
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-grow container mx-auto px-4 py-6">
+        <!-- Dashboard (shown after login) -->
+        <div id="dashboard" class="hidden">
+          <div class="flex flex-col md:flex-row gap-6">
+            <!-- Left Sidebar -->
+            <div class="w-full md:w-1/4 space-y-6">
+              <!-- Profile Card -->
+              <div class="bg-white rounded-xl shadow-md p-6 card">
+                <div class="flex flex-col items-center">
+                  <div class="relative mb-4">
+                    <img
+                      src="https://randomuser.me/api/portraits/women/44.jpg"
+                      alt="Profile"
+                      class="w-20 h-20 rounded-full object-cover border-4 border-indigo-100"
+                    />
+                    <div
+                      class="absolute bottom-0 right-0 bg-indigo-500 text-white rounded-full p-1"
+                    >
+                      <i class="fas fa-pen text-xs"></i>
+                    </div>
+                  </div>
+                  <h3 class="text-lg font-semibold text-gray-800">
+                    Sarah Johnson
+                  </h3>
+                  <p class="text-sm text-gray-500">Computer Science Student</p>
+
+                  <div class="mt-4 w-full">
+                    <div
+                      class="flex justify-between text-sm text-gray-600 mb-1"
+                    >
+                      <span>Profile Completion</span>
+                      <span>75%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        class="bg-indigo-500 h-2 rounded-full progress-bar"
+                        style="width: 75%"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <!-- XP Progress -->
+                  <div class="mt-4 w-full">
+                    <div
+                      class="flex justify-between text-sm text-gray-600 mb-1"
+                    >
+                      <span>Learning XP</span>
+                      <span>1,250/2,000</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        class="xp-bar h-2 rounded-full"
+                        style="width: 62.5%"
+                      ></div>
+                    </div>
+                    <div class="flex justify-between mt-1">
+                      <span class="text-xs text-gray-500">Level 3</span>
+                      <span class="text-xs text-gray-500">Level 4</span>
+                    </div>
+                  </div>
+
+                  <!-- Badges -->
+                  <div class="mt-4 w-full">
+                    <h4 class="text-sm font-medium text-gray-700 mb-2">
+                      Achievement Badges
+                    </h4>
+                    <div class="flex justify-center space-x-2">
+                      <div class="badge" title="7-Day Streak">
+                        <i class="fas fa-fire"></i>
+                      </div>
+                      <div class="badge" title="Fast Learner">
+                        <i class="fas fa-bolt"></i>
+                      </div>
+                      <div class="badge" title="Night Owl">
+                        <i class="fas fa-moon"></i>
+                      </div>
+                      <div class="badge" title="+3">3</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Streak Card -->
+              <div class="bg-white rounded-xl shadow-md p-6 card">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-semibold text-gray-800">
+                    Current Streak
+                  </h3>
+                  <i class="fas fa-fire text-orange-500 streak-flame"></i>
+                </div>
+
+                <div class="text-center">
+                  <div class="text-4xl font-bold text-gray-800 mb-2">12</div>
+                  <p class="text-sm text-gray-600">days in a row</p>
+                </div>
+
+                <div class="mt-6">
+                  <h4 class="text-sm font-medium text-gray-700 mb-2">
+                    Weekly Progress
+                  </h4>
+                  <div class="flex justify-between">
+                    <div class="text-center">
+                      <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                        <div class="h-8 w-6 bg-indigo-500 rounded-t-md"></div>
+                      </div>
+                      <span class="text-xs text-gray-500">Mon</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                        <div class="h-10 w-6 bg-indigo-500 rounded-t-md"></div>
+                      </div>
+                      <span class="text-xs text-gray-500">Tue</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                        <div class="h-6 w-6 bg-indigo-500 rounded-t-md"></div>
+                      </div>
+                      <span class="text-xs text-gray-500">Wed</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                        <div class="h-12 w-6 bg-indigo-500 rounded-t-md"></div>
+                      </div>
+                      <span class="text-xs text-gray-500">Thu</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                        <div class="h-8 w-6 bg-indigo-500 rounded-t-md"></div>
+                      </div>
+                      <span class="text-xs text-gray-500">Fri</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                        <div class="h-4 w-6 bg-indigo-500 rounded-t-md"></div>
+                      </div>
+                      <span class="text-xs text-gray-500">Sat</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                        <div class="h-2 w-6 bg-indigo-500 rounded-t-md"></div>
+                      </div>
+                      <span class="text-xs text-gray-500">Sun</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Actions -->
+              <div class="bg-white rounded-xl shadow-md p-6 card">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                  Quick Actions
+                </h3>
+                <div class="space-y-3">
+                  <button
+                    class="w-full flex items-center space-x-3 text-left p-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                  >
+                    <i class="fas fa-plus-circle text-lg"></i>
+                    <span>Add New Course</span>
+                  </button>
+                  <button
+                    class="w-full flex items-center space-x-3 text-left p-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                  >
+                    <i class="fas fa-calendar-alt text-lg"></i>
+                    <span>Update Schedule</span>
+                  </button>
+                  <button
+                    class="w-full flex items-center space-x-3 text-left p-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                  >
+                    <i class="fas fa-trophy text-lg"></i>
+                    <span>View Achievements</span>
+                  </button>
+                  <button
+                    id="exportScheduleBtn"
+                    class="w-full flex items-center space-x-3 text-left p-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                  >
+                    <i class="fas fa-file-export text-lg"></i>
+                    <span>Export Schedule</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="w-full md:w-3/4 space-y-6">
+              <!-- Welcome Banner -->
+              <div class="gradient-bg text-white rounded-xl p-6 card">
+                <div class="flex flex-col md:flex-row items-center">
+                  <div class="md:w-2/3 mb-4 md:mb-0">
+                    <h2 class="text-2xl font-bold mb-2">
+                      Good Morning, Sarah!
+                    </h2>
+                    <p class="mb-4">
+                      You have 3 learning sessions scheduled for today. Keep up
+                      your 12-day streak!
+                    </p>
+                    <div class="flex space-x-3">
+                      <button
+                        class="bg-white text-indigo-600 px-4 py-2 rounded-lg font-medium hover:bg-indigo-100 transition"
+                      >
+                        View Today's Schedule
+                      </button>
+                      <button
+                        id="startFocusMode"
+                        class="bg-indigo-800 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-900 transition"
+                      >
+                        Start Focus Mode
+                      </button>
+                    </div>
+                  </div>
+                  <div class="md:w-1/3 flex justify-center">
+                    <img
+                      src="https://cdn-icons-png.flaticon.com/512/3132/3132773.png"
+                      alt="Study"
+                      class="h-32"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Today's Schedule -->
+              <div class="bg-white rounded-xl shadow-md p-6 card">
+                <div class="flex justify-between items-center mb-6">
+                  <h2 class="text-xl font-semibold text-gray-800">
+                    Today's Schedule
+                  </h2>
+                  <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-500">Wed, Jun 14</span>
+                    <button class="text-indigo-600 hover:text-indigo-800">
+                      <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <!-- Session 1 -->
+                  <div
+                    class="border-l-4 border-indigo-500 pl-4 py-2 course-card"
+                  >
+                    <div class="flex justify-between items-start">
+                      <div>
+                        <h3 class="font-medium text-gray-800">
+                          Data Structures
+                        </h3>
+                        <p class="text-sm text-gray-500">
+                          Linked Lists - Implementation
+                        </p>
+                        <div
+                          class="mt-1 flex items-center text-xs text-gray-500"
+                        >
+                          <i class="fas fa-link mr-1"></i>
+                          <a href="#" class="text-indigo-600 hover:underline"
+                            >Recommended YouTube Video</a
+                          >
+                        </div>
+                      </div>
+                      <span
+                        class="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded-full"
+                        >10:00 AM</span
+                      >
+                    </div>
+                    <div class="mt-2 flex items-center space-x-2">
+                      <span
+                        class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full"
+                      >
+                        <i class="fas fa-check-circle mr-1"></i> Completed
+                      </span>
+                      <button
+                        class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full hover:bg-indigo-200"
+                      >
+                        <i class="fas fa-play mr-1"></i> Watch Again
+                      </button>
+                      <button
+                        class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full hover:bg-gray-200"
+                      >
+                        <i class="fas fa-pencil-alt mr-1"></i> Edit
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Session 2 -->
+                  <div
+                    class="border-l-4 border-purple-500 pl-4 py-2 course-card"
+                  >
+                    <div class="flex justify-between items-start">
+                      <div>
+                        <h3 class="font-medium text-gray-800">
+                          Web Development
+                        </h3>
+                        <p class="text-sm text-gray-500">
+                          React Hooks - useEffect
+                        </p>
+                        <div
+                          class="mt-1 flex items-center text-xs text-gray-500"
+                        >
+                          <i class="fas fa-link mr-1"></i>
+                          <a href="#" class="text-indigo-600 hover:underline"
+                            >Recommended YouTube Video</a
+                          >
+                        </div>
+                      </div>
+                      <span
+                        class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full"
+                        >2:30 PM</span
+                      >
+                    </div>
+                    <div class="mt-2 flex items-center space-x-2">
+                      <span
+                        class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full"
+                      >
+                        <i class="fas fa-clock mr-1"></i> Upcoming
+                      </span>
+                      <button
+                        class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full hover:bg-purple-200"
+                      >
+                        <i class="fas fa-info-circle mr-1"></i> Details
+                      </button>
+                      <button
+                        class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full hover:bg-gray-200"
+                      >
+                        <i class="fas fa-pencil-alt mr-1"></i> Edit
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Session 3 -->
+                  <div class="border-l-4 border-pink-500 pl-4 py-2 course-card">
+                    <div class="flex justify-between items-start">
+                      <div>
+                        <h3 class="font-medium text-gray-800">Mathematics</h3>
+                        <p class="text-sm text-gray-500">
+                          Linear Algebra - Vectors
+                        </p>
+                        <div
+                          class="mt-1 flex items-center text-xs text-gray-500"
+                        >
+                          <i class="fas fa-link mr-1"></i>
+                          <a href="#" class="text-indigo-600 hover:underline"
+                            >Recommended YouTube Video</a
+                          >
+                        </div>
+                      </div>
+                      <span
+                        class="bg-pink-100 text-pink-800 text-xs px-2 py-1 rounded-full"
+                        >6:00 PM</span
+                      >
+                    </div>
+                    <div class="mt-2 flex items-center space-x-2">
+                      <span
+                        class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full"
+                      >
+                        <i class="fas fa-clock mr-1"></i> Later Today
+                      </span>
+                      <button
+                        class="text-xs bg-pink-100 text-pink-800 px-2 py-1 rounded-full hover:bg-pink-200"
+                      >
+                        <i class="fas fa-book-open mr-1"></i> Prepare
+                      </button>
+                      <button
+                        class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full hover:bg-gray-200"
+                      >
+                        <i class="fas fa-pencil-alt mr-1"></i> Edit
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-gray-200">
+                  <button
+                    class="w-full flex items-center justify-center space-x-2 text-indigo-600 hover:text-indigo-800"
+                  >
+                    <i class="fas fa-plus"></i>
+                    <span>Add New Session</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Goal Breakdown -->
+              <div class="bg-white rounded-xl shadow-md p-6 card">
+                <div class="flex justify-between items-center mb-6">
+                  <h2 class="text-xl font-semibold text-gray-800">
+                    Goal Breakdown
+                  </h2>
+                  <button class="text-indigo-600 hover:text-indigo-800 text-sm">
+                    Add Goal
+                  </button>
+                </div>
+
+                <div class="space-y-4">
+                  <!-- Goal 1 -->
+                  <div class="border border-gray-200 rounded-lg p-4">
+                    <div class="flex justify-between items-start mb-2">
+                      <h3 class="font-medium text-gray-800">
+                        Learn React Framework
+                      </h3>
+                      <div class="flex space-x-2">
+                        <button class="text-gray-400 hover:text-indigo-600">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-indigo-600">
+                          <i class="fas fa-chevron-down"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div
+                      class="flex justify-between text-sm text-gray-600 mb-2"
+                    >
+                      <span>Progress</span>
+                      <span>3/5 subgoals</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+                      <div
+                        class="bg-indigo-500 h-2 rounded-full"
+                        style="width: 60%"
+                      ></div>
+                    </div>
+
+                    <div class="space-y-2 pl-4 border-l-2 border-indigo-200">
+                      <div class="flex items-center">
+                        <input
+                          type="checkbox"
+                          checked
+                          class="h-4 w-4 text-indigo-600 rounded"
+                        />
+                        <span class="ml-2 text-sm line-through text-gray-500"
+                          >Learn JSX syntax</span
+                        >
+                      </div>
+                      <div class="flex items-center">
+                        <input
+                          type="checkbox"
+                          checked
+                          class="h-4 w-4 text-indigo-600 rounded"
+                        />
+                        <span class="ml-2 text-sm line-through text-gray-500"
+                          >Understand components</span
+                        >
+                      </div>
+                      <div class="flex items-center">
+                        <input
+                          type="checkbox"
+                          checked
+                          class="h-4 w-4 text-indigo-600 rounded"
+                        />
+                        <span class="ml-2 text-sm line-through text-gray-500"
+                          >Master state management</span
+                        >
+                      </div>
+                      <div class="flex items-center">
+                        <input
+                          type="checkbox"
+                          class="h-4 w-4 text-indigo-600 rounded"
+                        />
+                        <span class="ml-2 text-sm">Learn React hooks</span>
+                      </div>
+                      <div class="flex items-center">
+                        <input
+                          type="checkbox"
+                          class="h-4 w-4 text-indigo-600 rounded"
+                        />
+                        <span class="ml-2 text-sm"
+                          >Build a portfolio project</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Goal 2 -->
+                  <div class="border border-gray-200 rounded-lg p-4">
+                    <div class="flex justify-between items-start mb-2">
+                      <h3 class="font-medium text-gray-800">
+                        Complete CS101 Course
+                      </h3>
+                      <div class="flex space-x-2">
+                        <button class="text-gray-400 hover:text-indigo-600">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-indigo-600">
+                          <i class="fas fa-chevron-down"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div
+                      class="flex justify-between text-sm text-gray-600 mb-2"
+                    >
+                      <span>Progress</span>
+                      <span>7/12 modules</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+                      <div
+                        class="bg-green-500 h-2 rounded-full"
+                        style="width: 58%"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recommended Courses -->
+              <div class="bg-white rounded-xl shadow-md p-6 card">
+                <div class="flex justify-between items-center mb-6">
+                  <h2 class="text-xl font-semibold text-gray-800">
+                    Recommended For You
+                  </h2>
+                  <a
+                    href="#"
+                    class="text-indigo-600 hover:text-indigo-800 text-sm"
+                    >View All</a
+                  >
+                </div>
+
+                <div
+                  class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                >
+                  <!-- Course 1 -->
+                  <div
+                    class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition course-card"
+                  >
+                    <div
+                      class="h-32 bg-indigo-100 flex items-center justify-center"
+                    >
+                      <i
+                        class="fas fa-laptop-code text-4xl text-indigo-500"
+                      ></i>
+                    </div>
+                    <div class="p-4">
+                      <h3 class="font-medium text-gray-800 mb-1">
+                        Advanced JavaScript
+                      </h3>
+                      <p class="text-sm text-gray-500 mb-3">
+                        Master closures, promises, and async/await
+                      </p>
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-1">
+                          <i class="fas fa-star text-yellow-400 text-sm"></i>
+                          <span class="text-xs text-gray-600">4.8 (120)</span>
+                        </div>
+                        <button
+                          class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full hover:bg-indigo-200"
+                        >
+                          Enroll
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Course 2 -->
+                  <div
+                    class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition course-card"
+                  >
+                    <div
+                      class="h-32 bg-purple-100 flex items-center justify-center"
+                    >
+                      <i class="fas fa-database text-4xl text-purple-500"></i>
+                    </div>
+                    <div class="p-4">
+                      <h3 class="font-medium text-gray-800 mb-1">
+                        Database Design
+                      </h3>
+                      <p class="text-sm text-gray-500 mb-3">
+                        Learn relational database principles
+                      </p>
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-1">
+                          <i class="fas fa-star text-yellow-400 text-sm"></i>
+                          <span class="text-xs text-gray-600">4.6 (95)</span>
+                        </div>
+                        <button
+                          class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full hover:bg-purple-200"
+                        >
+                          Enroll
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Course 3 -->
+                  <div
+                    class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition course-card"
+                  >
+                    <div
+                      class="h-32 bg-green-100 flex items-center justify-center"
+                    >
+                      <i class="fas fa-mobile-alt text-4xl text-green-500"></i>
+                    </div>
+                    <div class="p-4">
+                      <h3 class="font-medium text-gray-800 mb-1">
+                        Mobile App Development
+                      </h3>
+                      <p class="text-sm text-gray-500 mb-3">
+                        Build cross-platform apps with Flutter
+                      </p>
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-1">
+                          <i class="fas fa-star text-yellow-400 text-sm"></i>
+                          <span class="text-xs text-gray-600">4.7 (210)</span>
+                        </div>
+                        <button
+                          class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full hover:bg-green-200"
+                        >
+                          Enroll
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Landing Page (shown before login) -->
+        <div id="landingPage">
+          <!-- Hero Section -->
+          <section class="gradient-bg text-white rounded-2xl p-8 md:p-12 mb-12">
+            <div class="flex flex-col md:flex-row items-center">
+              <div class="md:w-1/2 mb-8 md:mb-0">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                  AI-Powered Student Planner with Streaks
+                </h1>
+                <p class="text-xl mb-6">
+                  Generate your perfect study timetable, get personalized course
+                  recommendations from YouTube, and build learning streaks like
+                  never before.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                  <button
+                    id="getStartedBtn"
+                    class="bg-white text-indigo-600 px-6 py-3 rounded-lg font-medium hover:bg-indigo-100 transition text-lg"
+                  >
+                    Get Started - It's Free
+                  </button>
+                  <button
+                    class="bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium hover:bg-indigo-800 transition text-lg border border-white"
+                  >
+                    <i class="fas fa-play mr-2"></i> Watch Demo
+                  </button>
+                </div>
+              </div>
+              <div class="md:w-1/2 flex justify-center">
+                <img
+                  src="https://cdn-icons-png.flaticon.com/512/3132/3132773.png"
+                  alt="Study"
+                  class="w-full max-w-md"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- Features Section -->
+          <section class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-12">
+              Why Choose Edumate?
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <!-- Feature 1 -->
+              <div class="bg-white rounded-xl p-6 shadow-md card">
+                <div class="text-indigo-500 mb-4">
+                  <i class="fas fa-robot text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">AI-Powered Planning</h3>
+                <p class="text-gray-600">
+                  Our AI analyzes your schedule and learning goals to create the
+                  perfect study timetable with YouTube course recommendations.
+                </p>
+              </div>
+
+              <!-- Feature 2 -->
+              <div class="bg-white rounded-xl p-6 shadow-md card">
+                <div class="text-purple-500 mb-4">
+                  <i class="fas fa-fire text-4xl streak-flame"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Gamified Learning</h3>
+                <p class="text-gray-600">
+                  Build streaks, earn XP points, and unlock achievement badges
+                  to stay motivated in your learning journey.
+                </p>
+              </div>
+
+              <!-- Feature 3 -->
+              <div class="bg-white rounded-xl p-6 shadow-md card">
+                <div class="text-pink-500 mb-4">
+                  <i class="fas fa-users text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Collaborative Study</h3>
+                <p class="text-gray-600">
+                  Create study groups, track friends' progress, and join live
+                  study sessions for accountability and motivation.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- How It Works -->
+          <section class="mb-16 bg-white rounded-xl p-8 shadow-md">
+            <h2 class="text-3xl font-bold text-center mb-12">How It Works</h2>
+
+            <div class="flex flex-col md:flex-row gap-8 items-center mb-8">
+              <div class="md:w-1/2">
+                <img
+                  src="https://cdn-icons-png.flaticon.com/512/3652/3652191.png"
+                  alt="Step 1"
+                  class="w-full max-w-xs mx-auto"
+                />
+              </div>
+              <div class="md:w-1/2">
+                <div
+                  class="bg-indigo-100 text-indigo-800 w-12 h-12 rounded-full flex items-center justify-center mb-4"
+                >
+                  <span class="text-xl font-bold">1</span>
+                </div>
+                <h3 class="text-2xl font-semibold mb-3">
+                  Set Your Availability
+                </h3>
+                <p class="text-gray-600 mb-4">
+                  Tell us when you're free to study each day. Our AI will
+                  optimize your schedule around your classes, work, and personal
+                  time.
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-indigo-500 mt-1 mr-2"></i>
+                    <span>Input your weekly schedule</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-indigo-500 mt-1 mr-2"></i>
+                    <span>Set preferred study times</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-indigo-500 mt-1 mr-2"></i>
+                    <span>Adjust as needed</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div
+              class="flex flex-col md:flex-row-reverse gap-8 items-center mb-8"
+            >
+              <div class="md:w-1/2">
+                <img
+                  src="https://cdn-icons-png.flaticon.com/512/2936/2936886.png"
+                  alt="Step 2"
+                  class="w-full max-w-xs mx-auto"
+                />
+              </div>
+              <div class="md:w-1/2">
+                <div
+                  class="bg-purple-100 text-purple-800 w-12 h-12 rounded-full flex items-center justify-center mb-4"
+                >
+                  <span class="text-xl font-bold">2</span>
+                </div>
+                <h3 class="text-2xl font-semibold mb-3">
+                  Add Your Courses & Goals
+                </h3>
+                <p class="text-gray-600 mb-4">
+                  List all the subjects you need to study. Our AI will recommend
+                  the optimal study duration, frequency, and YouTube resources
+                  for each.
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-purple-500 mt-1 mr-2"></i>
+                    <span>Add academic courses</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-purple-500 mt-1 mr-2"></i>
+                    <span>Include skill development</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-purple-500 mt-1 mr-2"></i>
+                    <span>Set priority levels</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+              <div class="md:w-1/2">
+                <img
+                  src="https://cdn-icons-png.flaticon.com/512/3132/3132693.png"
+                  alt="Step 3"
+                  class="w-full max-w-xs mx-auto"
+                />
+              </div>
+              <div class="md:w-1/2">
+                <div
+                  class="bg-pink-100 text-pink-800 w-12 h-12 rounded-full flex items-center justify-center mb-4"
+                >
+                  <span class="text-xl font-bold">3</span>
+                </div>
+                <h3 class="text-2xl font-semibold mb-3">
+                  Get Your Personalized Plan
+                </h3>
+                <p class="text-gray-600 mb-4">
+                  We'll generate a smart timetable that balances all your
+                  subjects with spaced repetition for optimal learning, complete
+                  with YouTube resources.
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-pink-500 mt-1 mr-2"></i>
+                    <span>Daily study schedule</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-pink-500 mt-1 mr-2"></i>
+                    <span>Recommended YouTube courses</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-pink-500 mt-1 mr-2"></i>
+                    <span>Progress tracking & analytics</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Testimonials -->
+          <section class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-12">
+              What Students Say
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <!-- Testimonial 1 -->
+              <div class="bg-white rounded-xl p-6 shadow-md card">
+                <div class="flex items-center mb-4">
+                  <div class="flex items-center space-x-2">
+                    <img
+                      src="https://randomuser.me/api/portraits/women/32.jpg"
+                      alt="User"
+                      class="w-12 h-12 rounded-full"
+                    />
+                    <div>
+                      <h4 class="font-medium">Emily Rodriguez</h4>
+                      <div class="flex">
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-gray-600 italic">
+                  "Edumate completely transformed how I manage my time. The
+                  AI-generated timetable with YouTube recommendations saved me
+                  hours of searching, and the streak feature motivates me to
+                  study every day. I've maintained a 56-day streak so far!"
+                </p>
+              </div>
+
+              <!-- Testimonial 2 -->
+              <div class="bg-white rounded-xl p-6 shadow-md card">
+                <div class="flex items-center mb-4">
+                  <div class="flex items-center space-x-2">
+                    <img
+                      src="https://randomuser.me/api/portraits/men/45.jpg"
+                      alt="User"
+                      class="w-12 h-12 rounded-full"
+                    />
+                    <div>
+                      <h4 class="font-medium">James Wilson</h4>
+                      <div class="flex">
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-gray-600 italic">
+                  "The AI timetable is incredibly efficient and the EduBot
+                  assistant is like having a personal tutor. It helped me
+                  balance 5 courses while still having time for
+                  extracurriculars. My GPA improved by 0.8 points in one
+                  semester!"
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- CTA Section -->
+          <section class="gradient-bg text-white rounded-2xl p-8 text-center">
+            <h2 class="text-3xl font-bold mb-4">
+              Ready to Boost Your Learning?
+            </h2>
+            <p class="text-xl mb-8 max-w-2xl mx-auto">
+              Join thousands of students who have improved their grades and
+              built consistent study habits with Edumate's AI-powered platform.
+            </p>
+            <button
+              id="finalCtaBtn"
+              class="bg-white text-indigo-600 px-8 py-3 rounded-lg font-medium hover:bg-indigo-100 transition text-lg"
+            >
+              Start Your Free Trial
+            </button>
+          </section>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <div class="flex items-center space-x-2 mb-4">
+                <i class="fas fa-fire text-2xl streak-flame"></i>
+                <h3 class="text-xl font-bold">Edumate</h3>
+              </div>
+              <p class="text-gray-400">
+                The AI-powered student planner that helps you build consistent
+                learning habits through personalized timetables, YouTube course
+                recommendations, and streak tracking.
+              </p>
+            </div>
+
+            <div>
+              <h4 class="text-lg font-semibold mb-4">Product</h4>
+              <ul class="space-y-2">
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Features</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Pricing</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >AI Timetable Generator</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Course Recommendations</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >EduBot Assistant</a
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="text-lg font-semibold mb-4">Resources</h4>
+              <ul class="space-y-2">
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Blog</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Study Guides</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Help Center</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Webinars</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >API Documentation</a
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="text-lg font-semibold mb-4">Company</h4>
+              <ul class="space-y-2">
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >About Us</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Careers</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Contact</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Privacy Policy</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="text-gray-400 hover:text-white transition"
+                    >Terms of Service</a
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div
+            class="border-t border-gray-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center"
+          >
+            <p class="text-gray-400 mb-4 md:mb-0">
+              © 2025 Edumate. All rights reserved.
+            </p>
+            <div class="flex space-x-6">
+              <a href="#" class="text-gray-400 hover:text-white transition">
+                <i class="fab fa-facebook-f"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-white transition">
+                <i class="fab fa-twitter"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-white transition">
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-white transition">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script>
+      // DOM Elements
+      const authModal = document.getElementById("authModal");
+      const closeAuthModal = document.getElementById("closeAuthModal");
+      const authBtn = document.getElementById("authBtn");
+      const showLogin = document.getElementById("showLogin");
+      const showRegister = document.getElementById("showRegister");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const switchToRegister = document.getElementById("switchToRegister");
+      const switchToLogin = document.getElementById("switchToLogin");
+      const loginBtn = document.getElementById("loginBtn");
+      const registerBtn = document.getElementById("registerBtn");
+      const notification = document.getElementById("notification");
+      const notificationBtn = document.getElementById("notificationBtn");
+      const closeNotification = document.getElementById("closeNotification");
+      const notificationTitle = document.getElementById("notificationTitle");
+      const notificationMessage = document.getElementById(
+        "notificationMessage"
+      );
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const dashboard = document.getElementById("dashboard");
+      const landingPage = document.getElementById("landingPage");
+      const getStartedBtn = document.getElementById("getStartedBtn");
+      const finalCtaBtn = document.getElementById("finalCtaBtn");
+      const loadingOverlay = document.getElementById("loadingOverlay");
+      const themeToggle = document.getElementById("themeToggle");
+      const themeOptions = document.querySelectorAll(".theme-option");
+      const edubotAssistant = document.getElementById("edubotAssistant");
+      const edubotToggle = document.getElementById("edubotToggle");
+      const edubotPanel = document.getElementById("edubotPanel");
+      const minimizeEdubot = document.getElementById("minimizeEdubot");
+      const edubotChat = document.getElementById("edubotChat");
+      const edubotInput = document.getElementById("edubotInput");
+      const sendEdubotMessage = document.getElementById("sendEdubotMessage");
+      const focusModal = document.getElementById("focusModal");
+      const closeFocusModal = document.getElementById("closeFocusModal");
+      const focusModeBtn = document.getElementById("focusModeBtn");
+      const startFocusMode = document.getElementById("startFocusMode");
+      const pomodoroTimer = document.querySelector(".pomodoro-timer");
+      const startTimer = document.getElementById("startTimer");
+      const pauseTimer = document.getElementById("pauseTimer");
+      const resetTimer = document.getElementById("resetTimer");
+      const groupStudyModal = document.getElementById("groupStudyModal");
+      const closeGroupStudyModal = document.getElementById(
+        "closeGroupStudyModal"
+      );
+      const groupStudyBtn = document.getElementById("groupStudyBtn");
+      const analyticsModal = document.getElementById("analyticsModal");
+      const closeAnalyticsModal = document.getElementById(
+        "closeAnalyticsModal"
+      );
+      const analyticsBtn = document.getElementById("analyticsBtn");
+      const mobileAnalyticsBtn = document.getElementById("mobileAnalyticsBtn");
+      const mobileFocusModeBtn = document.getElementById("mobileFocusModeBtn");
+      const mobileGroupStudyBtn = document.getElementById(
+        "mobileGroupStudyBtn"
+      );
+      const exportScheduleBtn = document.getElementById("exportScheduleBtn");
+
+      // Show Auth Modal
+      authBtn.addEventListener("click", () => {
+        authModal.classList.remove("hidden");
+      });
+
+      // Close Auth Modal
+      closeAuthModal.addEventListener("click", () => {
+        authModal.classList.add("hidden");
+      });
+
+      // Show Login Form
+      function showLoginForm() {
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        showLogin.classList.add("active");
+        showLogin.classList.add("tab", "active");
+        showRegister.classList.remove("active");
+        showRegister.classList.remove("tab", "active");
+      }
+
+      // Show Register Form
+      function showRegisterForm() {
+        registerForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        showRegister.classList.add("active");
+        showRegister.classList.add("tab", "active");
+        showLogin.classList.remove("active");
+        showLogin.classList.remove("tab", "active");
+      }
+
+      // Tab Click - Login
+      showLogin.addEventListener("click", () => {
+        showLoginForm();
+      });
+
+      // Tab Click - Register
+      showRegister.addEventListener("click", () => {
+        showRegisterForm();
+      });
+
+      // Button Switch from Login to Register
+      switchToRegister.addEventListener("click", (e) => {
+        e.preventDefault();
+        showRegisterForm();
+      });
+
+      // Button Switch from Register to Login
+      switchToLogin.addEventListener("click", (e) => {
+        e.preventDefault();
+        showLoginForm();
+      });
+
+      document
+        .getElementById("registerBtn")
+        .addEventListener("click", async () => {
+          const name = document.getElementById("registerName").value;
+          const email = document.getElementById("registerEmail").value;
+          const password = document.getElementById("registerPassword").value;
+          const confirmPassword = document.getElementById(
+            "registerConfirmPassword"
+          ).value;
+          if (password !== confirmPassword) {
+            alert("Passwords do not match!");
+            return;
+          }
+          const mobile = document.getElementById("registerMobile").value;
+          const role = "user";
+          const res = await fetch("/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, mobile, email, password, role }),
+          });
+          const data = await res.json();
+          if (data.status === "success") {
+            alert("Registration successful! Please login.");
+            loadingOverlay.classList.remove("hidden");
+            setTimeout(() => {
+              loadingOverlay.classList.add("hidden");
+              authModal.classList.add("hidden");
+              dashboard.classList.remove("hidden");
+              landingPage.classList.add("hidden");
+              edubotAssistant.classList.remove("hidden");
+              showNotification(
+                "Registration Successful",
+                "Welcome aboard! Let's set up your first timetable."
+              );
+            }, 2000);
+            location.reload();
+          } else {
+            alert(data.message);
+          }
+        });
+
+      document
+        .getElementById("loginBtn")
+        .addEventListener("click", async () => {
+          console.log("Login button clicked");
+          const email = document.getElementById("loginEmail").value;
+          const password = document.getElementById("loginPassword").value;
+          const res = await fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (data.status === "success") {
+            window.location.href = data.redirect;
+          } else {
+            alert(data.message);
+          }
+        });
+    </script>
+  </body>
+</html>

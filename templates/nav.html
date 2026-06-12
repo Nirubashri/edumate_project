@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edumate - AI-Powered Student Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .active {
+        color: #6366f1;
+        border-bottom: 2px solid #6366f1;
+      }
+      .tab {
+        padding-bottom: 4px;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        font-weight: 500;
+        margin: 0 12px;
+        font-size: 1rem;
+      }
+
+      .tab.active {
+        color: #6366f1;
+        border-bottom-color: #6366f1;
+      }
+
+      :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --dark: #1e293b;
+        --light: #f8fafc;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f1f5f9;
+        color: var(--dark);
+      }
+
+      .gradient-bg {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      .card {
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+
+      .streak-flame {
+        animation: pulse 1.5s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .slide-in {
+        animation: slideIn 0.5s forwards;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .notification-bell {
+        animation: ring 2s ease infinite;
+        transform-origin: 50% 0;
+      }
+
+      @keyframes ring {
+        0% {
+          transform: rotate(0);
+        }
+        10% {
+          transform: rotate(15deg);
+        }
+        20% {
+          transform: rotate(-15deg);
+        }
+        30% {
+          transform: rotate(10deg);
+        }
+        40% {
+          transform: rotate(-10deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+        60% {
+          transform: rotate(-5deg);
+        }
+        70% {
+          transform: rotate(0);
+        }
+        100% {
+          transform: rotate(0);
+        }
+      }
+
+      .progress-bar {
+        transition: width 0.5s ease;
+      }
+
+      .course-card {
+        transition: all 0.3s ease;
+      }
+
+      .course-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--secondary);
+      }
+
+      /* New styles for additional features */
+      .theme-light {
+        background-color: #f8fafc;
+        color: #1e293b;
+      }
+
+      .theme-dark {
+        background-color: #1e293b;
+        color: #f8fafc;
+      }
+
+      .theme-zen {
+        background-color: #f0fdf4;
+        color: #064e3b;
+      }
+
+      .pomodoro-timer {
+        font-family: monospace;
+        font-size: 3rem;
+        letter-spacing: 0.2rem;
+      }
+
+      .drag-item {
+        cursor: move;
+        transition: transform 0.2s;
+      }
+
+      .drag-item:active {
+        transform: scale(1.05);
+      }
+
+      .drop-zone {
+        border: 2px dashed #6366f1;
+        background-color: rgba(99, 102, 241, 0.1);
+        transition: background-color 0.3s;
+      }
+
+      .drop-zone.active {
+        background-color: rgba(99, 102, 241, 0.2);
+      }
+
+      .xp-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: #f59e0b;
+        color: white;
+        font-weight: bold;
+      }
+
+      .ai-message {
+        max-width: 80%;
+        padding: 12px;
+        border-radius: 18px;
+        margin-bottom: 8px;
+      }
+
+      .user-message {
+        align-self: flex-end;
+        background-color: #6366f1;
+        color: white;
+      }
+
+      .bot-message {
+        align-self: flex-start;
+        background-color: #e2e8f0;
+        color: #1e293b;
+      }
+
+      .focus-mode {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+      }
+
+      .group-study-card {
+        border-left: 4px solid #8b5cf6;
+      }
+
+      .progress-ring {
+        transition: stroke-dashoffset 0.5s;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen theme-light">
+    <!-- Theme Selector -->
+    <div class="flex flex-col min-h-screen">
+      <!-- Header -->
+      <header class="gradient-bg text-white shadow-md">
+        <div
+          class="container mx-auto px-4 py-3 flex items-center justify-between"
+        >
+          <div class="flex items-center space-x-2">
+            <i class="fas fa-fire text-2xl streak-flame"></i>
+            <h1 class="text-xl font-bold">Edumate</h1>
+          </div>
+
+          <div class="hidden md:flex items-center space-x-6">
+            <a href="/chatbot" class="hover:text-indigo-200 transition">Home</a>
+            <a href="/dashboard" class="hover:text-indigo-200 transition"
+              >Dashboard</a
+            >
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <a href="/chatbot"
+              ><button
+                id="focusModeBtn"
+                class="text-white hover:text-indigo-200 transition"
+              >
+                <i class="fas fa-clock text-xl"></i></button
+            ></a>
+            <!-- <button
+              id="groupStudyBtn"
+              class="text-white hover:text-indigo-200 transition"
+            >
+              <i class="fas fa-users text-xl"></i>
+            </button> -->
+            <button id="notificationBtn" class="relative">
+              <i
+                class="fas fa-bell text-xl hover:text-indigo-200 transition notification-bell"
+              ></i>
+              <span
+                class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center"
+                >{{session["count"]}}</span
+              >
+            </button>
+            <a href="/logout">
+              <button
+                id="authBtn"
+                class="bg-white text-indigo-600 px-4 py-1 rounded-full font-medium hover:bg-indigo-100 transition"
+              >
+                {{session["user_name"] if session.get("user_name") else
+                "Login"}}
+              </button></a
+            >
+
+            <button id="mobileMenuBtn" class="md:hidden text-xl">
+              <i class="fas fa-bars"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>

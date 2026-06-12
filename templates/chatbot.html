@@ -1,0 +1,88 @@
+{% extends "nav.html" %} {% block content %}
+<div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+  <h2 class="text-xl font-semibold mb-4 text-indigo-600">Chat with EduBot</h2>
+
+  <div
+    id="messages"
+    class="border h-80 p-3 overflow-y-auto mb-4 rounded text-sm"
+  ></div>
+
+  <div class="flex space-x-2">
+    <input
+      id="userInput"
+      type="text"
+      class="flex-grow border px-3 py-2 rounded"
+      placeholder="Type your message..."
+    />
+    <button
+      id="sendMessage"
+      class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
+    >
+      Send
+    </button>
+  </div>
+
+  <div id="buttonContainer" class="mt-3"></div>
+</div>
+
+<script>
+  const messages = document.getElementById("messages");
+  const input = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendMessage");
+  const buttonContainer = document.getElementById("buttonContainer");
+
+  async function sendMessage(msg) {
+    messages.innerHTML += `<div class='text-right text-blue-600 my-1'>You: ${msg}</div>`;
+    input.value = "";
+
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg }),
+    });
+    const data = await res.json();
+    console.log(data);
+
+    // 🧾 Support HTML (for tables)
+    const div = document.createElement("div");
+    div.className = "text-left text-gray-700 my-2";
+    div.innerHTML = "Bot: " + data.reply;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+
+    buttonContainer.innerHTML = "";
+
+    if (data.options) {
+      data.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className =
+          "bg-indigo-500 text-white px-3 py-1 rounded m-1 hover:bg-indigo-600";
+        btn.innerText = opt;
+        btn.onclick = () => {
+          buttonContainer.innerHTML = "";
+          sendMessage(opt);
+        };
+        buttonContainer.appendChild(btn);
+      });
+    }
+
+    if (data.show_button) {
+      const btn = document.createElement("button");
+      btn.className =
+        "bg-green-600 text-white px-4 py-2 rounded mt-2 hover:bg-green-700";
+      btn.innerText = "Generate Timetable";
+      btn.onclick = async () => {
+        alert("📅 Timetable will be generated soon!");
+      };
+      buttonContainer.appendChild(btn);
+    }
+  }
+
+  sendBtn.addEventListener("click", () => {
+    const msg = input.value.trim();
+    if (msg) sendMessage(msg);
+  });
+
+  window.onload = () => sendMessage("start");
+</script>
+{% endblock %}

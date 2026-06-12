@@ -1,0 +1,429 @@
+{% extends "nav.html" %} {% block content %}
+<!-- Main Content -->
+        <main class="flex-grow container mx-auto px-4 py-6">
+            <!-- Dashboard (shown after login) -->
+          
+            
+            <!-- Landing Page (shown before login) -->
+            <div id="landingPage">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- Left Sidebar -->
+                    <div class="w-full md:w-1/4 space-y-6">
+                        <!-- Profile Card -->
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+                            <div class="flex flex-col items-center">
+                                <div class="relative mb-4">
+                                    <img src="https://play-lh.googleusercontent.com/vco-LT_M58j9DIAxlS1Cv9uvzbRhB6cYIZJS7ocZksWRqoEPat_QXb6fVFi77lciJZQ=w526-h296-rw" alt="Profile" class="w-20 h-20 rounded-full object-cover border-4 border-indigo-100">
+                                    <div class="absolute bottom-0 right-0 bg-indigo-500 text-white rounded-full p-1">
+                                        <i class="fas fa-pen text-xs"></i>
+                                    </div>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-800">{{session["user_name"].upper()}}</h3>
+                                <p class="text-sm text-gray-500">{{session["role"].upper()}}</p>
+                                
+                                <div class="mt-4 w-full">
+                                    <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                        <span>Profile Completion</span>
+                                        <span>100%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-indigo-500 h-2 rounded-full progress-bar" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- XP Progress -->
+                                <div class="mt-4 w-full">
+    <div class="flex justify-between text-sm text-gray-600 mb-1">
+        <span>Learning XP</span>
+        <span>{{ total_xp }}/{{ next_level_xp }}</span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-2">
+        <div class="xp-bar h-2 rounded-full bg-indigo-500" style="width: {{ progress }}%"></div>
+    </div>
+    <div class="flex justify-between mt-1">
+        <span class="text-xs text-gray-500">Level {{ current_level }}</span>
+        <span class="text-xs text-gray-500">Level {{ current_level + 1 }}</span>
+    </div>
+    <div class="mt-2 text-xs text-gray-500 text-center">
+        Completed {{ completed_topics }}/{{ total_topics }} topics ({{ progress }}%)
+    </div>
+</div>
+                                
+                                <!-- Badges -->
+                                <!-- <div class="mt-4 w-full">
+                                    <h4 class="text-sm font-medium text-gray-700 mb-2">Achievement Badges</h4>
+                                    <div class="flex justify-center space-x-2">
+                                        <div class="badge" title="7-Day Streak"><i class="fas fa-fire"></i></div>
+                                        <div class="badge" title="Fast Learner"><i class="fas fa-bolt"></i></div>
+                                        <div class="badge" title="Night Owl"><i class="fas fa-moon"></i></div>
+                                        <div class="badge" title="+3">3</div>
+                                    </div>
+                                </div> -->
+                            </div>
+                        </div>
+                        
+                        <!-- Streak Card -->
+                       <div class="bg-white rounded-xl shadow-md p-6 card">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-gray-800">Current Streak</h3>
+        <i class="fas fa-fire text-orange-500 streak-flame"></i>
+    </div>
+
+    <div class="text-center">
+        <div class="text-4xl font-bold text-gray-800 mb-2">{{ streak_days }}</div>
+        <p class="text-sm text-gray-600">days in a row</p>
+    </div>
+
+    <div class="mt-6">
+        <h4 class="text-sm font-medium text-gray-700 mb-2">Weekly Progress</h4>
+        <div class="flex justify-between">
+            {% set days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] %}
+            {% for day in days %}
+            <div class="text-center">
+                <div class="h-12 w-6 bg-indigo-200 rounded-t-md mx-auto">
+                    {% if loop.index <= streak_days %}
+                        <div class="h-12 w-6 bg-indigo-500 rounded-t-md"></div>
+                    {% else %}
+                        <div class="h-4 w-6 bg-indigo-300 rounded-t-md"></div>
+                    {% endif %}
+                </div>
+                <span class="text-xs text-gray-500">{{ day }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+                            <div class="space-y-3">
+
+                                <a href="/chatbot"><button class="w-full flex items-center space-x-3 text-left p-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                                    <i class="fas fa-plus-circle text-lg"></i>
+                                    <span>Add New Course</span>
+                                </button>
+                                </a>
+                               
+                                <a href="/updateprofile"><button id="exportScheduleBtn" class="w-full flex items-center space-x-3 text-left p-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                                    <i class="fas fa-file-export text-lg"></i>
+                                    <span>Update profile</span>
+                                </button>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Main Content Area -->
+                    <div class="w-full md:w-3/4 space-y-6">
+                        <!-- Welcome Banner -->
+                        <div class="gradient-bg text-white rounded-xl p-6 card">
+                            <div class="flex flex-col md:flex-row items-center">
+                                <div class="md:w-2/3 mb-4 md:mb-0">
+<h2 class="text-2xl font-bold mb-2">{{ greeting }}, {{ user_name }}!</h2>
+<p class="mb-4">
+  You have 
+  <b>{{ today_sessions }}</b> learning session{{ 's' if today_sessions != 1 else '' }} scheduled for today. 
+  Keep up your <b>{{ streak_days }}</b>-day streak!
+</p>
+                                    
+                                </div>
+                                <div class="md:w-1/3 flex justify-center">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/3132/3132773.png" alt="Study" class="h-32">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-xl font-semibold text-gray-800">Today's Schedule</h2>
+    <div class="flex items-center space-x-2">
+      <span class="text-sm text-gray-500">{{ current_time.strftime("%a, %b %d") }}</span>
+      <button class="text-indigo-600 hover:text-indigo-800">
+        <i class="fas fa-ellipsis-h"></i>
+      </button>
+    </div>
+  </div>
+
+  {% if sessions %}
+  <div class="space-y-4">
+    {% for s in sessions %}
+      <div class="border-l-4 {% if s[2]=='completed' %}border-green-500{% elif s[2]=='upcoming' %}border-purple-500{% else %}border-pink-500{% endif %} pl-4 py-2 course-card">
+        <div class="flex justify-between items-start">
+          <div>
+            <h5 class="font-medium text-gray-800">Subject - {{ s[-2] }} Stage {{s[-1]}}</h5>
+            <h3 class="font-medium text-gray-800">{{ s[0] }}</h3>
+            <p class="text-sm text-gray-500">
+              {{ "Duration: " ~ s[3] ~ " hrs" }}
+            </p>
+            <div class="mt-1 flex items-center text-xs text-gray-500">
+              <i class="fas fa-link mr-1"></i>
+              <a href="{{ s[1] }}" target="_blank" class="text-indigo-600 hover:underline">Recommended YouTube Video</a>
+            </div>
+          </div>
+
+          <span class="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded-full">
+            {{ loop.index * 2 + 8 }}:00 AM
+          </span>
+        </div>
+
+        <div class="mt-2 flex items-center space-x-2">
+          {% if s[2] == 'completed' %}
+          <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+            <i class="fas fa-check-circle mr-1"></i> Completed
+          </span>
+          <a href="{{ s[1] }}" target="_blank">
+          <button class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full hover:bg-indigo-200">
+            <i class="fas fa-play mr-1"></i> Watch Again
+          </button></a>
+          {% elif s[2] == 'pending' %}
+          <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
+            <i class="fas fa-clock mr-1"></i> Pending
+          </span>
+          <a href="/changestatus?i={{s[-4]}}"><button class="text-xs bg-pink-100 text-pink-800 px-2 py-1 rounded-full hover:bg-pink-200">
+            <i class="fas fa-book-open mr-1"></i>Mark completed
+          </button></a>
+          {% else %}
+          <span class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full">
+            <i class="fas fa-clock mr-1"></i> Later Today
+          </span>
+          {% endif %}
+         <a href="/edittopic?i={{ s[-3] }}">
+    <button class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full hover:bg-gray-200">
+        <i class="fas fa-pencil-alt mr-1"></i> Edit
+    </button>
+</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-gray-500 text-center py-6">No study sessions scheduled for today 🎓</p>
+  {% endif %}
+
+</div>
+                        
+                        <!-- Goal Breakdown -->
+                       <div class="bg-white rounded-xl shadow-md p-6 card">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-xl font-semibold text-gray-800">Goal Breakdown</h2>
+    <a href="/chatbot">
+      <button class="text-indigo-600 hover:text-indigo-800 text-sm">Add Goal</button>
+    </a>
+  </div>
+
+  <div class="space-y-4">
+    {% for goal in goals %}
+    <div class="border border-gray-200 rounded-lg p-4">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="font-medium text-gray-800">{{ goal.subject }} ({{ goal.stage }})</h3>
+        <div class="flex space-x-2">
+          <button class="text-gray-400 hover:text-indigo-600">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="text-gray-400 hover:text-indigo-600">
+            <i class="fas fa-chevron-down"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-between text-sm text-gray-600 mb-2">
+        <span>Progress</span>
+        <span>{{ goal.completed }}/{{ goal.total }} topics</span>
+      </div>
+
+      <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+        <div class="bg-indigo-500 h-2 rounded-full" style="width: {{ goal.progress }}%"></div>
+      </div>
+
+      <div class="space-y-2 pl-4 border-l-2 border-indigo-200">
+        {% for topic in goal.topics %}
+        <div class="flex items-center">
+          <input 
+            type="checkbox" 
+            class="h-4 w-4 text-indigo-600 rounded"
+            {% if topic.status == 'completed' %}checked{% endif %}
+          >
+          <span class="ml-2 text-sm {% if topic.status == 'completed' %}line-through text-gray-500{% endif %}">
+            {{ topic.name }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+                        
+                        <!-- Recommended Courses -->
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-xl font-semibold text-gray-800">Recommended For You</h2>
+                                <a href="#" class="text-indigo-600 hover:text-indigo-800 text-sm">View All</a>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <!-- Course 1 -->
+                                <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition course-card">
+                                    <div class="h-32 bg-indigo-100 flex items-center justify-center">
+                                        <i class="fas fa-laptop-code text-4xl text-indigo-500"></i>
+                                    </div>
+                                    <div class="p-4">
+                                        <h3 class="font-medium text-gray-800 mb-1">Advanced JavaScript</h3>
+                                        <p class="text-sm text-gray-500 mb-3">Master closures, promises, and async/await</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                                <span class="text-xs text-gray-600">4.8 (120)</span>
+                                            </div>
+                                            <button class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full hover:bg-indigo-200">
+                                                Enroll
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Course 2 -->
+                                <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition course-card">
+                                    <div class="h-32 bg-purple-100 flex items-center justify-center">
+                                        <i class="fas fa-database text-4xl text-purple-500"></i>
+                                    </div>
+                                    <div class="p-4">
+                                        <h3 class="font-medium text-gray-800 mb-1">Database Design</h3>
+                                        <p class="text-sm text-gray-500 mb-3">Learn relational database principles</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                                <span class="text-xs text-gray-600">4.6 (95)</span>
+                                            </div>
+                                            <button class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full hover:bg-purple-200">
+                                                Enroll
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Course 3 -->
+                                <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition course-card">
+                                    <div class="h-32 bg-green-100 flex items-center justify-center">
+                                        <i class="fas fa-mobile-alt text-4xl text-green-500"></i>
+                                    </div>
+                                    <div class="p-4">
+                                        <h3 class="font-medium text-gray-800 mb-1">Mobile App Development</h3>
+                                        <p class="text-sm text-gray-500 mb-3">Build cross-platform apps with Flutter</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                                <span class="text-xs text-gray-600">4.7 (210)</span>
+                                            </div>
+                                            <button class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full hover:bg-green-200">
+                                                Enroll
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-8">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-4">
+                            <i class="fas fa-fire text-2xl streak-flame"></i>
+                            <h3 class="text-xl font-bold">Edumate</h3>
+                        </div>
+                        <p class="text-gray-400">The AI-powered student planner that helps you build consistent learning habits through personalized timetables, YouTube course recommendations, and streak tracking.</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold mb-4">Product</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Features</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Pricing</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">AI Timetable Generator</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Course Recommendations</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">EduBot Assistant</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold mb-4">Resources</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Blog</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Study Guides</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Help Center</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Webinars</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">API Documentation</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold mb-4">Company</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">About Us</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Careers</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Contact</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Privacy Policy</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white transition">Terms of Service</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-400 mb-4 md:mb-0">© 2025 Edumate. All rights reserved.</p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-400 hover:text-white transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+    const dashboard = document.getElementById("dashboard");
+    const landingPage = document.getElementById("landingPage");
+
+    // By default — show landing page, hide dashboard
+    dashboard.classList.add("hidden");
+    landingPage.classList.remove("hidden");
+
+    // Simulate login (you already have loginBtn listener)
+    const loginBtn = document.getElementById("loginBtn");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const authModal = document.getElementById("authModal");
+    const edubotAssistant = document.getElementById("edubotAssistant");
+
+    loginBtn.addEventListener("click", () => {
+        loadingOverlay.classList.remove("hidden");
+        setTimeout(() => {
+            loadingOverlay.classList.add("hidden");
+            authModal.classList.add("hidden");
+
+            // Hide landing, show dashboard and edubot
+            landingPage.classList.add("hidden");
+            dashboard.classList.remove("hidden");
+            if (edubotAssistant) edubotAssistant.classList.remove("hidden");
+
+            showNotification("Login Successful", "Welcome back! Your personalized timetable is ready.");
+        }, 2000);
+    });
+});    </script>
+
+{% endblock %}
